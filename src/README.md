@@ -318,7 +318,7 @@ Kernel coding style, checked with `checkpatch.pl --strict`.
 
 ## USB protocol
 
-Commands are lines of text. PLL frequencies are in kHz, 2150000 to 2930000. `divider` is the LO divider bit, 0 or 1. Any byte stops the
+Commands are lines of text. PLL frequencies are in kHz, 2080000 to 2930000 (the 2080-2150 MHz portion is experimental). `divider` is the LO divider bit, 0 or 1. Any byte stops the
 operation in progress. All binary data is little endian.
 
 | Command | Function | Reply |
