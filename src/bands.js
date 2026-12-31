@@ -396,6 +396,10 @@ const W = 'Handheld transceivers and hobby', H = 'Amateur radio',
       M = 'Sea and air', S = 'Satellites and space', T = 'Phones and internet',
       R = 'Radio and TV', X = 'Test signals', G = 'Time, navigation, radar';
 
+band(X, 'Experimental low band 351-363', 351, 363, 'NFM', 12.5,
+     'Experimental', 'Low-band PLL extension. 351.200 MHz is a target DMR test frequency; reception has not yet been verified on this board.',
+     [at(351.2, '351.200 DMR test', 'NFM')]);
+
 band(W, 'PMR446', 446, 446.2, 'FM', 12.5, 'Europe',
      'License-free handheld transceivers. Channels 9-16 were added later. DMR uses the same channels.',
      seq('', 446.00625, 12.5, 16));
