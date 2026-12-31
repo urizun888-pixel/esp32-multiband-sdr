@@ -107,6 +107,9 @@ jobs:
             echo "Board test: not performed (hardware not connected)"
           } > "$out/BUILD_INFO.txt"
 
+          cp tools/flash-esp32c6.ps1 "$out/"
+          cp tools/FLASH_ESP32C6_JA.md "$out/"
+
           (cd "$out" && sha256sum *.bin > SHA256SUMS.txt)
 
       - name: Upload ESP32-C6 firmware artifact
