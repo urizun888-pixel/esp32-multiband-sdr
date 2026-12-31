@@ -32,7 +32,8 @@ jobs:
           set -euo pipefail
           mkdir -p artifacts/host-linux
           install -m 0755 src/sdr artifacts/host-linux/sdr
-          cp README.md src/README.md artifacts/host-linux/
+          cp README.md artifacts/host-linux/README.md
+          cp src/README.md artifacts/host-linux/SOFTWARE_REFERENCE.md
           {
             echo "Project: esp32-multiband-sdr"
             echo "Target: Linux x86_64"
