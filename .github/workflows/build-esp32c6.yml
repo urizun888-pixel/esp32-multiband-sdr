@@ -1,0 +1,117 @@
+name: Build ESP32-C6 Multiband SDR
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - "src/**"
+      - ".github/workflows/build-esp32c6.yml"
+      - "README.md"
+
+permissions:
+  contents: read
+
+jobs:
+  host-tests:
+    name: Host build and synthetic self-tests
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Build and run self-tests
+        working-directory: src
+        run: |
+          ./run --test
+
+      - name: Package host executable
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts/host-linux
+          install -m 0755 src/sdr artifacts/host-linux/sdr
+          cp README.md src/README.md artifacts/host-linux/
+          {
+            echo "Project: esp32-multiband-sdr"
+            echo "Target: Linux x86_64"
+            echo "Build: GitHub Actions"
+            echo "Test: ./run --test"
+            echo "Commit: ${GITHUB_SHA}"
+          } > artifacts/host-linux/BUILD_INFO.txt
+          (cd artifacts/host-linux && sha256sum sdr > SHA256SUMS.txt)
+
+      - name: Upload host artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: esp32-multiband-sdr-host-linux
+          path: artifacts/host-linux/
+          if-no-files-found: error
+          retention-days: 30
+
+  esp32c6-firmware:
+    name: ESP32-C6 firmware build
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Install ESP-IDF 6.1.1
+        uses: espressif/install-esp-idf-action@v1
+        with:
+          version: v6.1.1
+
+      - name: Configure ESP32-C6 and build firmware
+        working-directory: src/firmware
+        shell: bash
+        run: |
+          set -euo pipefail
+          idf.py set-target esp32c6
+          idf.py build
+
+      - name: Package firmware and flashing metadata
+        shell: bash
+        run: |
+          set -euo pipefail
+          build_dir="src/firmware/build"
+          out="artifacts/esp32-c6"
+          mkdir -p "$out"
+
+          for file in \
+            "$build_dir/wifi_sdr.bin" \
+            "$build_dir/bootloader/bootloader.bin" \
+            "$build_dir/partition_table/partition-table.bin" \
+            "$build_dir/flasher_args.json"; do
+            test -s "$file"
+            cp "$file" "$out/"
+          done
+
+          for file in \
+            "$build_dir/flash_args" \
+            "$build_dir/wifi_sdr.elf" \
+            "$build_dir/wifi_sdr.map" \
+            "$build_dir/project_description.json"; do
+            if test -s "$file"; then
+              cp "$file" "$out/"
+            fi
+          done
+
+          {
+            echo "Project: esp32-multiband-sdr"
+            echo "Target: ESP32-C6"
+            echo "ESP-IDF: v6.1.1"
+            echo "Build: GitHub Actions"
+            echo "Commit: ${GITHUB_SHA}"
+            echo "Board test: not performed (hardware not connected)"
+          } > "$out/BUILD_INFO.txt"
+
+          (cd "$out" && sha256sum *.bin > SHA256SUMS.txt)
+
+      - name: Upload ESP32-C6 firmware artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: esp32-multiband-sdr-esp32c6-firmware
+          path: artifacts/esp32-c6/
+          if-no-files-found: error
+          retention-days: 30
