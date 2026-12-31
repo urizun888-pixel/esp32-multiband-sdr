@@ -17,7 +17,7 @@
 
 <a href="https://github.com/kbeckmann/esp32-multiband-sdr/raw/main/docs/sweep3d.png"><img src="docs/sweep3d.png" width="100%" alt="3D plot of 363 to 7321 MHz over 5 minutes, with signals from a handheld transceiver, cellular base stations, Wi-Fi and Bluetooth"></a>
 
-<sub><b>Measured spectrum</b>, 363 to 7321 MHz over 5 minutes. Harmonics of the on-board crystal are removed.<br>Orange and blue: reception verified. Gray: reception unverified. The frequency axis is compressed above 2934 MHz.</sub>
+<sub><b>Measured spectrum</b>, 363 to 7321 MHz over 5 minutes. Harmonics of the on-board crystal are removed.<br>Orange and blue: reception verified. Gray: reception unverified. The frequency axis is compressed above 2934 MHz. The experimental 351-363 MHz extension added in this fork is not included in this original plot.</sub>
 
 **[Technical report with interactive 3D plots](https://kbeckmann.github.io/esp32-multiband-sdr/docs/findings.html)**
 
@@ -72,7 +72,7 @@ Options, DMR voice, recording, use with gqrx and the USB protocol: see the [soft
 The ESP32-C6 is specified for the 2.4 GHz band only. The receive path is not limited to it. Three mechanisms extend the range,
 **in software alone**:
 
-1. **PLL range:** the PLL locks from approx. 2141 to 2931 MHz, beyond the Wi-Fi channels.
+1. **PLL range:** the original project validated operation from approx. 2141 to 2931 MHz. This fork experimentally permits PLL requests down to 2080 MHz for the 351-363 MHz segment; this lower range is not yet validated on this project or board.
 2. **LO divider:** one undocumented register bit changes the LO ratio from 6/6 to 5/6 of the PLL frequency.
 3. **Harmonic mixing:** the mixer clocks are square waves. Their odd harmonics yield further responses, among them 1/6 and 11/6.
 
@@ -93,7 +93,7 @@ The ESP32-C6 is specified for the 2.4 GHz band only. The receive path is not lim
 
 🟡: the tuning follows from the harmonic model.
 
-<a href="https://github.com/kbeckmann/esp32-multiband-sdr/raw/main/docs/coverage.svg"><img src="docs/coverage.svg" width="100%" alt="Tuning coverage from 363 to 7321 MHz"></a>
+<a href="https://github.com/kbeckmann/esp32-multiband-sdr/raw/main/docs/coverage.svg"><img src="docs/coverage.svg" width="100%" alt="Original tuning coverage from 363 to 7321 MHz; does not include the experimental 351-363 MHz extension"></a>
 
 Total: 6311 MHz, of which 1751 MHz are verified, approx. **20 times** the specified band. The 351-363 MHz extension is experimental and not yet verified on the air. Not reachable: below 351
 (**FM broadcast, airband and marine VHF**), 492-713, 972-1071, 1461-1800 and above 7321 MHz.
