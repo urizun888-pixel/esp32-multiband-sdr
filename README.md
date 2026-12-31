@@ -4,7 +4,7 @@
 
 ### Unlocks the radio spectrum of an unmodified ESP32-C6
 
-**Sold as a 2.4 GHz chip. Unlocked: 363-492, 713-972, 1071-1461 and 1800-7321 MHz.**
+**Sold as a 2.4 GHz chip. Unlocked: 351-492 (351-363 MHz experimental), 713-972, 1071-1461 and 1800-7321 MHz.**
 
 **RECEIVE ONLY.** Firmware only, unmodified hardware: an ESP32-C6 board and a USB cable.
 
@@ -82,6 +82,7 @@ The ESP32-C6 is specified for the 2.4 GHz band only. The receive path is not lim
 
 | Range | Width | Typical signals | Reception of external signals |
 |---|---:|---|---|
+| **351-363 MHz** | 12 MHz | Experimental low-band extension, including 351.2 MHz | 🟡 PLL range extended; reception not yet verified on this project |
 | **363-492 MHz** | 129 MHz | PMR446, 70 cm amateur radio, 433 MHz ISM | ✅ verified at 433 and 446 MHz |
 | **713-972 MHz** | 259 MHz | 868 MHz ISM, cellular | 🟡 tunable, unverified |
 | **1071-1461 MHz** | 390 MHz | ADS-B, 23 cm amateur radio | 🟡 tunable, unverified |
@@ -94,7 +95,7 @@ The ESP32-C6 is specified for the 2.4 GHz band only. The receive path is not lim
 
 <a href="https://github.com/kbeckmann/esp32-multiband-sdr/raw/main/docs/coverage.svg"><img src="docs/coverage.svg" width="100%" alt="Tuning coverage from 363 to 7321 MHz"></a>
 
-Total: 6299 MHz, of which 1751 MHz are verified, approx. **20 times** the specified band. Not reachable: below 363
+Total: 6311 MHz, of which 1751 MHz are verified, approx. **20 times** the specified band. The 351-363 MHz extension is experimental and not yet verified on the air. Not reachable: below 351
 (**FM broadcast, airband and marine VHF**), 492-713, 972-1071, 1461-1800 and above 7321 MHz.
 
 Instantaneous bandwidth: 100 kHz. Wider spans are swept, see [Bandwidth and sweeping](#bandwidth-and-sweeping).
@@ -189,7 +190,7 @@ only.
 - **Section boundaries.** Adjacent sections are captured at different times. A burst that spans a boundary can appear truncated.
   Thin lines mark the boundaries.
 - **No demodulation during a sweep.** Selecting a signal returns to continuous reception.
-- **Spurious response rejection costs time.** At 363-492 MHz and in the unverified ranges, each section is captured with up to five
+- **Spurious response rejection costs time.** At 351-492 MHz and in the unverified ranges, each section is captured with up to five
   LO settings, and the minimum is kept.
 
 802.11 frames use separate paths: the chip's own baseband at 2.4 GHz, captures of 0.2 ms at 5 GHz, see
@@ -207,8 +208,9 @@ only.
 </div>
 
 1. **Bring-up:** Espressif's PHY library powers and calibrates the receiver.
-2. **Tuning:** the PLL is set between 2150 and 2930 MHz. The receive frequency is a multiple of 1/6 of it: 5/6 yields 1800 MHz,
-   **1/6 yields 446 MHz**, **11/6 yields 5190 MHz**.
+2. **Tuning:** the software permits PLL settings from 2080 to 2930 MHz. The 351-363 MHz extension uses the 1/6 LO ratio; 351.2 MHz
+   requires about 2083.35 MHz PLL during continuous reception with the default +25 kHz LO offset. This lower PLL setting is experimental
+   in this project. Other examples: 5/6 yields 1800 MHz, **1/6 yields 446 MHz**, **11/6 yields 5190 MHz**.
 3. **Capture:** an undocumented capture unit writes I/Q samples to SRAM at 16 MS/s, in two alternating banks.
 4. **Decimation:** fs/4 shift, filtering and decimation to 100 kS/s, in 10 CPU cycles per input sample.
 5. **Demodulation:** channel filter, demodulator and decoders on the host.
