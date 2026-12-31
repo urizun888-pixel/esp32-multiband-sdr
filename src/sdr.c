@@ -727,7 +727,7 @@ static int print_usage(void)
 	      "       ./run [options] adsb               ADS-B at 1090 MHz, experimental\n"
 	      "       ./run --test                       self-tests, no board required\n"
 	      "MODE: am, fm, nfm, usb, lsb, cw\n"
-	      "MHZ:  363-492, 1800-2934 and 4879-5367 verified;\n"
+	      "MHZ:  351-363 experimental; 363-492, 1800-2934 and 4879-5367 verified;\n"
 	      "      713-972, 1071-1461, 2934-4879 and 5367-7321 unverified\n"
 	      "  -g N      gain index 0-79, or auto (default)\n"
 	      "  -p PPM    crystal correction\n"
