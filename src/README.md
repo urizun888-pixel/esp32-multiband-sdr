@@ -242,6 +242,7 @@ In the self-test, 92% of the synthetic messages are decoded at an SNR of 16 dB. 
 
 | Range, MHz | LO ratio | Reception of external signals |
 |---|---|---|
+| 351-363 | 1/6 | experimental; 351.2 MHz not yet verified on this project |
 | 363-492 | 1/6 | verified at 433 and 446 MHz |
 | 713-972 | 2/6 | unverified |
 | 1071-1461 | 3/6 | unverified |
@@ -251,7 +252,13 @@ In the self-test, 92% of the synthetic messages are decoded at an SNR of 16 dB. 
 | 4879-5367 | 11/6 | verified at 5190 and 5210 MHz, transmitter close to the board |
 | 5367-7321 | 13/6, 14/6, 15/6 | unverified |
 
-The settings are defined in `firmware/main/tuning.h`. Frequencies between the ranges, and below 363 MHz, are not reachable.
+The settings are defined in `firmware/main/tuning.h`. Frequencies between the ranges, and below 351 MHz, are not reachable.
+
+The 351-363 MHz segment is an experimental extension: at 351.2 MHz, continuous reception uses approximately 2083.35 MHz PLL
+with the default +25 kHz LO offset. A separate ESP32-C6 SDR implementation measured reception at PLL settings of 1950 and
+2100 MHz, which supports trying this setting, but does not verify 351.2 MHz reception with this project's LO conversion, firmware
+or board. See the ESP-SDR project's [measured reception range](https://github.com/ESPARGOS/esp-sdr/blob/main/docs/rx-controls.md#measured-reception-range).
+
 
 - **Spurious responses:** all LO ratios are active at the same time. At 363-492 MHz, a signal at 5 × (f - 4 MHz) + 4 MHz is received
   as well. Except in the range 1800-2934 MHz, sweeps use up to five LO settings per section and keep the minimum.
@@ -259,7 +266,8 @@ The settings are defined in `firmware/main/tuning.h`. Frequencies between the ra
   as test signals.
 - **Crystal tolerance:** a deviation of 1 ppm corresponds to 2.4 kHz at 2.4 GHz, or 0.43 kHz at 433 MHz. The development board requires
   `-p -9.9`.
-- **Range limits:** the lowest 3 MHz of 363-492 MHz and the lowest 10 MHz of 1800-2206 MHz are at the limit of the PLL. Other boards may
+- **Range limits:** the 351-363 MHz segment operates close to the newly lowered software PLL limit and is not yet verified with this
+  project. The lowest 3 MHz of 363-492 MHz and the lowest 10 MHz of 1800-2206 MHz are also at the limit of the PLL. Other boards may
   not reach them.
 - **Antenna:** designed for 2.4 GHz. Sensitivity decreases with distance from that band.
 
