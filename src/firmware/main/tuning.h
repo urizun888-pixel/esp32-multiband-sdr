@@ -2,8 +2,14 @@
 /*
  * Tuning ranges and LO ratios. Used by the firmware and by the host program.
  *
- * The PLL covers 2150 to 2930 MHz. The LO at the mixer is the PLL frequency
- * times n/6. Internally, a clock V = 4/6 is combined with a divided clock q,
+ * The original validated PLL range was 2150 to 2930 MHz. The experimental
+ * 351-363 MHz extension lowers the software limit to 2080 MHz. At 351.2 MHz,
+ * continuous reception uses about 2083.35 MHz PLL with the default +25 kHz
+ * LO offset. The exact low-band conversion remains unverified on this project
+ * and must be checked on the target board.
+ *
+ * The LO at the mixer is the PLL frequency times n/6. Internally, a clock
+ * V = 4/6 is combined with a divided clock q,
  * which is 1/6 (divider bit 1) or 2/6 (divider bit 0). Both are square waves in
  * quadrature, with harmonics of the signed orders 1, -3, 5, -7, 9 ... This
  * results in
@@ -28,7 +34,7 @@
 #endif
 
 /* PLL limits, kHz. */
-#define PLL_MIN 2150000
+#define PLL_MIN 2080000
 #define PLL_MAX 2930000
 
 /* Width of a sweep section, MHz. */
@@ -60,6 +66,7 @@ struct range {
 };
 
 static const struct range ranges[] = {
+	{ 351, 363, 1, 1, true, 0 },
 	{ 363, 492, 7, 1, true, 1 },
 	{ 713, 972, 13, -2, false, 0 },
 	{ 1071, 1461, 20, -3, true, 0 },
@@ -78,7 +85,7 @@ static const struct range ranges[] = {
 #define RANGES ((int)ARRAY_SIZE(ranges))
 
 /* Sum of @hops of all ranges. */
-#define HOPS 320
+#define HOPS 321
 
 /* Highest frequency that can be entered, kHz. */
 #define DIAL_MAX 7321000
