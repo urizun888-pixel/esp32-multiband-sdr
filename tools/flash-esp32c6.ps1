@@ -41,7 +41,7 @@ Write-Host "Flash speed: 460800 baud"
 Write-Host ""
 Write-Warning "This writes the bootloader, partition table and application at 0x0, 0x8000 and 0x10000."
 
-$args = @(
+$esptoolArgs = @(
     '-m', 'esptool',
     '--chip', 'esp32c6',
     '-p', $Port,
@@ -57,7 +57,7 @@ $args = @(
     '0x10000', $files.Firmware
 )
 
-& $python.Source @args
+& $python.Source @esptoolArgs
 if ($LASTEXITCODE -ne 0) {
     throw "esptool failed with exit code $LASTEXITCODE"
 }
