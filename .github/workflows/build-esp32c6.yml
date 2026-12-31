@@ -34,6 +34,7 @@ jobs:
           install -m 0755 src/sdr artifacts/host-linux/sdr
           cp README.md artifacts/host-linux/README.md
           cp src/README.md artifacts/host-linux/SOFTWARE_REFERENCE.md
+          cp src/index.html src/bands.js artifacts/host-linux/
           {
             echo "Project: esp32-multiband-sdr"
             echo "Target: Linux x86_64"
